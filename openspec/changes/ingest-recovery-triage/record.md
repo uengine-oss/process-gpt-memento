@@ -10,6 +10,10 @@
   - 결과: indexed 52(51행은 임베딩 키가 없어 `hints: vector index write failed`) · failed 7(`No content extracted`) · processing 9(그 memento 가 처리 중 멈춤 — 다음 memento 기동 때 다시 집힘).
   - 그 뒤 그 인스턴스는 `MEMENTO_INGEST_ENABLED=false` 로 다시 띄웠다.
 
+## PR
+
+- 초안 PR: https://github.com/uengine-oss/process-gpt-memento/pull/3 (가지 `feat/ingest-recovery-triage`)
+
 ## 바뀐 파일
 
 - `docs/specs/configuration.md` — `MEMENTO_INGEST_ENABLED` 설명에 「켜져 있으면 기동 때 그 DB 의 모든 테넌트 대기 · 처리 중 업로드를 다시 집음 · 다른 memento 가 맡는 DB 면 false」
