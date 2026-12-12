@@ -76,7 +76,7 @@ HWP·HWPX·DOC·DOCX·PDF 는 [process-gpt-document-parser](https://github.com/u
 
 | 이름 | 기본값 | 뜻 |
 |---|---|---|
-| `MEMENTO_INGEST_ENABLED` | `true` | 인제스트 큐 워커. 대량 삭제 등으로 잠시 멈출 때 false |
+| `MEMENTO_INGEST_ENABLED` | `true` | 인제스트 큐 워커. 대량 삭제 등으로 잠시 멈출 때 false. 켜져 있으면 기동 때 그 DB 의 **모든 테넌트**에서 대기 · 처리 중으로 멈춘 업로드를 다시 집는다(재시작 복구 — 의도한 동작). 같은 DB 를 다른 memento 가 이미 맡고 있으면(공용 DB 에 붙인 로컬 개발 등) false 로 띄운다 |
 | `MEMENTO_INGEST_CONCURRENCY` / `_MAX_CONCURRENCY` | `4` / `12` | 동시 인제스트 기본·상한 |
 | `MEMENTO_INGEST_JOB_TIMEOUT` | `900` | 파일 하나 제한 시간(초). 넘으면 끊고 다시 시도 |
 | `MEMENTO_VISION_MAX_INFLIGHT` | `8` | 추출 이미지 재분석의 프로세스 전체 동시 호출 상한 |

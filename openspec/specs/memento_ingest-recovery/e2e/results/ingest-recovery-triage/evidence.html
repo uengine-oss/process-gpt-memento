@@ -1,0 +1,24 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>memento 재시작 복구 분류</title>
+<style>body{font-family:-apple-system,'Apple SD Gothic Neo',sans-serif;margin:28px;color:#1d2433;width:1180px}h1{font-size:22px}h2{font-size:16px;margin-top:22px}
+pre{background:#f4f6fa;padding:12px;border-radius:8px;font-size:12.5px;white-space:pre-wrap}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid #cdd5e0;padding:6px 10px}th{background:#eef2f8}
+.v{display:inline-block;background:#e6f4ea;color:#1e6b34;padding:4px 10px;border-radius:12px;font-weight:600}</style>
+<h1>memento 재시작 복구 분류 — <span class="v">결함 아님</span></h1>
+<p>로컬 memento 가 기동 때 같은 DB 의 다른 테넌트 업로드 행을 다시 집은 일(2026-12-12 12:20 UTC, 68행)의 분류 근거.</p>
+<h2>1. 그때 바뀐 행 (테넌트 이름 · 파일 이름은 빼고 상태별로만)</h2>
+<table><tr><th>index_status</th><th>index_error</th><th>행 수</th><th>쪽 본문 있음</th></tr><tr><td>failed</td><td>No content extracted</td><td>7</td><td>0</td></tr><tr><td>indexed</td><td>—</td><td>1</td><td>1</td></tr><tr><td>indexed</td><td>hints: vector index write failed</td><td>51</td><td>51</td></tr><tr><td>processing</td><td>—</td><td>9</td><td>2</td></tr></table>
+<p>indexed 행은 모두 쪽 본문이 있다 — 에이전트가 읽을 수 있다(지식 지도 규칙: 쪽 저장 = indexed, 힌트 실패는 hints 사유만).</p>
+<h2>2. 의도를 고정하는 시험 (지금 코드 그대로 통과)</h2>
+<pre>tests/test_ingest_recovery.py::test_restart_recovery_takes_stuck_uploads_of_every_tenant PASSED [ 20%]
+tests/test_ingest_recovery.py::test_periodic_sweep_leaves_processing_rows_inside_the_lease PASSED [ 40%]
+tests/test_ingest_recovery.py::test_pages_saved_means_indexed_even_when_search_hints_fail PASSED [ 60%]
+tests/test_ingest_recovery.py::test_ingest_disabled_starts_no_workers_and_no_recovery PASSED [ 80%]
+tests/test_ingest_recovery.py::test_no_pages_means_not_indexed PASSED    [100%]
+    from supafunc.errors import FunctionsError, FunctionsHttpError, FunctionsRelayError
+======================== 5 passed, 2 warnings in 0.85s =========================
+53 passed, 6 warnings in 1.44s
+</pre>
+<p>전체: <code>SUPABASE_URL=… SUPABASE_KEY=… .venv/bin/python -m pytest -q tests</code> (환경 변수 없이 돌리면 기존 시험 3개가 수집 단계에서 클라이언트 생성에 실패 — 이 change 이전부터). 시험 다섯 개는 스펙 시나리오 다섯 개와 하나씩 맞물린다.</p>
+<h2>3. 설명서에 더한 안내</h2>
+<pre>MEMENTO_INGEST_ENABLED (기본 true): … 켜져 있으면 기동 때 그 DB 의 모든 테넌트에서 대기 · 처리 중으로 멈춘 업로드를 다시 집는다(재시작 복구 — 의도한 동작).
+같은 DB 를 다른 memento 가 이미 맡고 있으면(공용 DB 에 붙인 로컬 개발 등) false 로 띄운다</pre>
+</html>
